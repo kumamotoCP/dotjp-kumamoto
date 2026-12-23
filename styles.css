@@ -1227,3 +1227,6 @@ html { scroll-padding-top: 120px; }
 .gallery-group { max-width: 860px; margin-left: auto; margin-right: auto; }
 .gallery-group figcaption { text-align: center; }
 @media (max-width: 600px) { .event-gallery { margin-bottom: 40px; } }
+/* hero photo: keep faces in frame when the photo is a short, wide strip */
+@media (min-width: 481px) and (max-width: 860px) { .v3-photo-main img { height: auto; aspect-ratio: 16 / 9; object-position: center 8%; } }
+@media (max-width: 480px) { .v3-photo-main img { object-position: center 14%; } }
