@@ -1,26 +1,6 @@
 (function () {
   "use strict";
 
-  // ---- スマホのメニュー開閉 ----
-  var btn = document.querySelector(".menu-btn");
-  var nav = document.getElementById("site-nav");
-  if (btn && nav) {
-    var setOpen = function (open) {
-      nav.classList.toggle("is-open", open);
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-      btn.querySelector(".sr-only").textContent = open ? "メニューを閉じる" : "メニューを開く";
-    };
-    btn.addEventListener("click", function () {
-      setOpen(btn.getAttribute("aria-expanded") !== "true");
-    });
-    nav.addEventListener("click", function (e) {
-      if (e.target.closest("a")) setOpen(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") setOpen(false);
-    });
-  }
-
   // ---- 合説の日程：終わった回は「終了」、いちばん近い回に「次回」 ----
   var now = new Date();
   var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -84,48 +64,58 @@
     onScroll();
   }
 
-  // スクロールで順番に表示（動きを減らす設定の人には出さない）
+  // メンバー：マウスでも横に送れるように、矢印のボタンをつける
+  var list = document.querySelector("#about .members");
+  var hint = document.querySelector("#about .members-hint");
+  if (list && hint) {
+    var bar = document.createElement("div");
+    bar.className = "members-bar";
+    hint.parentNode.insertBefore(bar, hint);
+    bar.appendChild(hint);
+    var ctrl = document.createElement("div");
+    ctrl.className = "members-nav";
+    var arrows = [["前のメンバーを見る", -1], ["次のメンバーを見る", 1]].map(function (a) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", a[0]);
+      b.addEventListener("click", function () { list.scrollBy({ left: a[1] * list.clientWidth * 0.6, behavior: "smooth" }); });
+      ctrl.appendChild(b);
+      return b;
+    });
+    bar.appendChild(ctrl);
+    var sync = function () {
+      arrows[0].disabled = list.scrollLeft < 4;
+      arrows[1].disabled = list.scrollLeft > list.scrollWidth - list.clientWidth - 4;
+    };
+    list.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+  }
+
+  // 見えたところから、赤ペンを引く・順番に出す（動きを減らす設定の人には、最初から全部見せる）
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!("IntersectionObserver" in window) || reduce) return;
-  var selector = [
-    ".sec-head", ".v3-worries li", ".affinity-wrap", ".v3-answer", ".v3-cards li", ".mid-cta",
-    ".v3-meet li", ".needs", ".meet-lead", ".meet-close", ".past-companies li", ".v3-recommend", ".v3-facts", ".v3-timeline li", ".v3-schedule-card", ".cta-row",
-    ".v3-voice-photo", ".donut-stat", "#voices .quote", ".v3-agent-head", ".v3-what", ".v3-agent-features li",
-    ".v3-stat", ".v3-support", ".v3-companies", ".v3-agent-cta", ".faq-list details", ".members-hint",
-    ".v3-recruit", ".final-cta-inner"
-  ].join(",");
-  var targets = document.querySelectorAll(selector);
+  var pens = document.querySelectorAll(".sec-head, .v3-agent-head, .v3-answer, .checks-light, .is-free, .slot.is-next, .donut-stat");
+  var rises = document.querySelectorAll(".v3-worries li, .v3-cards li, .gallery-grid li, .gallery-group, .quotes .quote");
   document.documentElement.classList.add("has-reveal");
-  targets.forEach(function (el) {
+  rises.forEach(function (el) {
     el.classList.add("reveal");
-    var siblings = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
-    el.style.transitionDelay = (Math.min(siblings, 5) * 80) + "ms";
+    var i = Array.prototype.indexOf.call(el.parentElement.children, el);
+    el.style.transitionDelay = (Math.min(i, 4) * 90) + "ms";
   });
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        var el = entry.target;
-        el.classList.add("is-in");
-        io.unobserve(el);
-        // 表示し終わったら遅延を外して、ホバーの動きを遅らせない
-        setTimeout(function () { el.style.transitionDelay = ""; }, 1300);
-      }
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-in");
+      io.unobserve(entry.target);
     });
-  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-  targets.forEach(function (el) { io.observe(el); });
+  }, { rootMargin: "0px 0px -12% 0px", threshold: 0.2 });
+  pens.forEach(function (el) { io.observe(el); });
+  rises.forEach(function (el) { io.observe(el); });
 })();
 
 (function () {
   "use strict";
-  var now = new Date();
-  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  function toDate(str) { var p = str.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
-
-  // 「参加する企業」から、終わった回を自動で外す
-  document.querySelectorAll(".upcoming-companies li[data-date]").forEach(function (li) {
-    if (toDate(li.getAttribute("data-date")) < today) li.hidden = true;
-  });
-
   // 「次回の合説」に、その回の参加企業を出す
   var next = document.querySelector(".slot.is-next");
   var names = next && next.querySelector(".slot-companies") ? next.querySelector(".slot-companies").getAttribute("data-companies") : "";
