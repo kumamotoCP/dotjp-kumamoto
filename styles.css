@@ -60,8 +60,6 @@ a { color: inherit; }
 img { display: block; max-width: 100%; height: auto; }
 strong, b { font-weight: 700; }
 p { text-wrap: pretty; }
-/* 長めの文は、右はしまで詰めて組む */
-.v3-hero-lead, .v3-agent-lead, .lead, .v3-meet p, .v3-what p, .recruit p { text-wrap: wrap; }
 :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 4px; }
 .skip { position: absolute; left: 12px; top: -80px; z-index: 100; background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; }
 .skip:focus { top: 12px; }
@@ -70,7 +68,8 @@ p { text-wrap: pretty; }
 h1, h2, h3, h4, figcaption, .v3-worries p, .needs, .v3-affinity, .v3-answer, .meet-lead, .meet-close, .mid-cta-lead,
 .microcopy, .past-companies strong, .slot-companies, .quote blockquote, .checks-light li, .event-facts dd, .slot-info strong, .donut-stat strong, .v3-what-q,
 .v3-companies-title, .v3-support-flow span, .flow li, .faq-list summary, .final-lead, .footer-org-text,
-.v3-cards p, .v3-agent-features p, .v3-timeline p, .member-word, .faq-a, .fine {
+.v3-cards p, .v3-agent-features p, .v3-timeline p, .member-word, .faq-a, .fine,
+.v3-hero-lead, .v3-agent-lead, .lead, .v3-meet p, .v3-what p, .recruit p {
   word-break: keep-all; overflow-wrap: anywhere;
 }
 
@@ -161,7 +160,8 @@ h1, h2, h3, h4, figcaption, .v3-worries p, .needs, .v3-affinity, .v3-answer, .me
 .lp-eyebrow { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 900; line-height: 1.4; color: var(--ink); }
 .lp-eyebrow span { padding: 5px 11px 6px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 14px; }
 .v3-hero h1 { position: relative; z-index: 2; font-size: clamp(27px, 9vw, 60px); line-height: 1.34; letter-spacing: -.01em; }
-.v3-hero-lead { font-size: 15.5px; }
+.v3-hero-lead, .lead { font-size: clamp(14.4px, 4vw, 15.5px); }
+@media (min-width: 346px) and (max-width: 480px) { .v3-hero-lead { max-width: 23.2em; } .nb-sp { white-space: nowrap; } .nb-sp wbr { display: none; } }
 .v3-hero-lead strong { color: var(--ink); font-weight: 900; }
 .hero-proof { display: grid; gap: 14px; width: 100%; }
 .hero-voices { display: grid; gap: 3px; font-family: var(--font-hand); font-weight: 400; font-size: clamp(13px, 4vw, 15px); line-height: 1.6; color: var(--ink); letter-spacing: 0; }
