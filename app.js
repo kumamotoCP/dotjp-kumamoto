@@ -123,7 +123,13 @@
     var el = document.querySelector(sel);
     if (!el) return;
     if (names) {
-      el.textContent = "参加企業：" + names;
+      el.textContent = "参加企業：";
+      names.split("、").forEach(function (name, i, all) {
+        var span = document.createElement("span"); // 社名の途中で折り返さない
+        span.className = "ib";
+        span.textContent = name + (i < all.length - 1 ? "、" : "");
+        el.appendChild(span);
+      });
       el.hidden = false;
     } else {
       el.hidden = true;
